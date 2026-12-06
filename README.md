@@ -4,15 +4,15 @@ A dashboard for the International Office (KUI) volunteer team at Universitas Neg
 
 ## Status
 
-Phases 1 and 2 are complete. Phase 3 adds the repository scaffold and its gates. No feature code exists yet.
+Phases 1–4 are complete. The admin and volunteer apps run on deterministic mock data locally; production deploy on Vercel uses Turso, Better Auth, and a daily purge cron (see Getting started).
 
 | Phase | Scope | State |
 |---|---|---|
 | 1 | PRD, structured Figma file and DESIGN.md, SDD and TSD | done |
-| 2 | Verification layer and foundation | done (TSD v0.6) |
-| 3 | Repository scaffold with every gate proven by a failing and a passing run | in review |
-| 4 | Design system: Figma tokens to code tokens, shared components | planned |
-| 5 | Features, one folder and one branch each | planned |
+| 2 | Verification layer and foundation | done |
+| 3 | Repository scaffold with every gate proven by a failing and a passing run | done |
+| 4 | Design system, Turso persistence, Better Auth, deploy and purge cron | done |
+| 5 | Go-live cleanup, ownership for parallel feature work | in progress |
 | 6 | Report every correction and the gate that now prevents it | planned |
 
 ## Documents
