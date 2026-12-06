@@ -11,7 +11,7 @@
     "gate": "pnpm gate:types && pnpm gate:lint && pnpm gate:structure && pnpm gate:selftest && pnpm gate:test && pnpm gate:build && pnpm gate:e2e",
     "gate:fast": "pnpm gate:types && pnpm gate:lint && pnpm gate:structure && pnpm gate:test",
     "gate:types": "pnpm --filter @kui/web typegen && tsc -b src/web tools",
-    "gate:lint": "pnpm lint:ts && stylelint --max-warnings 0 \"src/**/*.css\" && depcruise src --config .dependency-cruiser.cjs && knip && prettier --check .",
+    "gate:lint": "pnpm lint:ts && stylelint --max-warnings 0 \"src/**/*.css\" && depcruise src --config tools/config/dependency-cruiser.cjs && knip --config tools/config/knip.json && prettier --check .",
     "lint:ts": "pnpm --filter @kui/web typegen && eslint --max-warnings 0 .",
     "gate:structure": "node tools/checks/run.ts structure",
     "gate:policy": "node tools/checks/run.ts policy",
@@ -48,5 +48,8 @@
     "typescript": "6.0.3",
     "typescript-eslint": "8.74.0",
     "vitest": "5.1.2"
+  },
+  "prettier": {
+    "printWidth": 110
   }
 }
