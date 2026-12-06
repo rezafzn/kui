@@ -1,6 +1,6 @@
 # SDD: KUI Volunteer Tracker
 
-Status: draft v1.2, 2026-12-02. Living document; every change is recorded in the changelog. Companion documents: PRD.md (behavior), TSD.md (tooling and gates), DESIGN.md (visual system).
+Status: draft v1.3, 2026-12-06. Living document; every change is recorded in the changelog. Companion documents: PRD.md (behavior), TSD.md (tooling and gates), DESIGN.md (visual system).
 
 ## 1. Goals that shape the architecture
 1. Many agents can work in parallel without touching the same files.
