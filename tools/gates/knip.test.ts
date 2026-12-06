@@ -1,6 +1,9 @@
 import { spawnSync } from "node:child_process";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, test } from "vitest";
+import { prBody } from "../checks/policy.ts";
 import { coreIndex } from "./fixtures.ts";
 import { bin, original, proveGate } from "./harness.ts";
 
@@ -26,6 +29,38 @@ test("commitlint body-trailers-only accepts allowed trailers in any casing", () 
     expect(lintCommit(message).status, message).toBe(0);
   }
   expect(lintCommit("fix: example\n\nAdds a free-form body.").status).not.toBe(0);
+});
+
+const verifiedBody = (verified: string): string =>
+  `## Gates passed\n\nAll required jobs.\n\n## Invariants verified\n\n${verified}\n`;
+
+const prBodyFailures = async (changed: readonly string[], verified: string): Promise<string[]> => {
+  const dir = mkdtempSync(join(tmpdir(), "pr-body-"));
+  const eventPath = join(dir, "event.json");
+  const changedPath = join(dir, "changed.txt");
+  writeFileSync(
+    eventPath,
+    `${JSON.stringify({ pull_request: { number: 1, title: "chore: tidy root config files", body: verifiedBody(verified) } })}\n`,
+  );
+  writeFileSync(changedPath, `${changed.join("\n")}\n`);
+  try {
+    return await prBody.run({
+      root,
+      env: { KUI_EVENT: eventPath, KUI_CHANGED_FILES: changedPath },
+      args: [],
+    });
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+};
+
+test("pr-body skips an unrelated owner file and still requires covered behavior", async () => {
+  expect(await prBodyFailures(["tools/gates/depcruise.ts"], "None touched.")).toEqual([]);
+  const covered = await prBodyFailures(["tools/gates/token-values-css.test.ts"], "None touched.");
+  expect(covered.some((failure) => failure.includes("INV-D1"))).toBe(true);
+  expect(await prBodyFailures(["tools/gates/token-values-css.test.ts"], "INV-D1 token-values-css.")).toEqual(
+    [],
+  );
 });
 
 const internal = "src/core/shared/internal.ts";

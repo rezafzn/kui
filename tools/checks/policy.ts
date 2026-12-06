@@ -1,16 +1,18 @@
 import { execFileSync, spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import {
   exists,
   globToRegExp,
   matchesAny,
   read,
+  section,
+  tableRows,
+  walk,
   type Check,
   type Context,
   type Failures,
 } from "./context.ts";
-import { touchedInvariants } from "./invariants.ts";
 
 type Ownership = Readonly<Record<string, { readonly owner: string; readonly paths: readonly string[] }>>;
 
@@ -288,6 +290,56 @@ const sizePatterns = [
   /\bdiff size\b/i,
 ];
 
+const testFile = /\.(test\.tsx?|e2e\.ts)$/;
+
+const relativeImport = /^\s*(?:import|export)\s+(?:type\s+)?(?:[^"'`;\n]*?\sfrom\s+)?["'](\.[^"']+)["']/gm;
+
+const underOwner = (owner: string, file: string): boolean => file === owner || file.startsWith(`${owner}/`);
+
+const namesInvariant = (source: string, id: string): boolean =>
+  new RegExp(`\\b(?:test|it|describe)\\(\\s*["'\`]${id}\\b`).test(source);
+
+const resolveRelative = (root: string, fromFile: string, spec: string): string | null => {
+  const base = join(dirname(fromFile), spec);
+  const candidates = [base, `${base}.ts`, `${base}.tsx`, `${base}.mts`, join(base, "index.ts")];
+  return candidates.find((candidate) => exists(root, candidate)) ?? null;
+};
+
+const coveredFiles = (root: string, owner: string, id: string): ReadonlySet<string> => {
+  const seen = new Set<string>();
+  const queue = walk(root, owner).filter(
+    (file) => underOwner(owner, file) && testFile.test(file) && namesInvariant(read(root, file), id),
+  );
+  while (queue.length > 0) {
+    const file = queue.pop();
+    if (file === undefined || seen.has(file) || !underOwner(owner, file)) continue;
+    seen.add(file);
+    for (const match of read(root, file).matchAll(relativeImport)) {
+      const spec = match[1];
+      if (spec === undefined) continue;
+      const resolved = resolveRelative(root, file, spec);
+      if (resolved !== null && underOwner(owner, resolved) && !seen.has(resolved)) queue.push(resolved);
+    }
+  }
+  return seen;
+};
+
+const coveredInvariants = (root: string, changed: readonly string[]): string[] => {
+  const cache = new Map<string, ReadonlySet<string>>();
+  const ids = new Set<string>();
+  for (const row of tableRows(section(read(root, "docs/SDD.md"), /^### 7a\. /))) {
+    const owner = /`([^`]+)`/.exec(row[2] ?? "")?.[1];
+    if (owner === undefined) continue;
+    for (const id of (row[0] ?? "").match(/INV-[A-Z]\d+a?/g) ?? []) {
+      const key = `${id}\0${owner}`;
+      const files = cache.get(key) ?? coveredFiles(root, owner, id);
+      cache.set(key, files);
+      if (changed.some((file) => files.has(file))) ids.add(id);
+    }
+  }
+  return [...ids].sort();
+};
+
 export const prBody: Check = {
   id: "pr-body",
   run: (context) => {
@@ -303,9 +355,9 @@ export const prBody: Check = {
     }
     const verified =
       /^#{1,6} Invariants verified\s*$([\s\S]*?)(?=^#{1,6} |(?![\s\S]))/m.exec(body)?.[1] ?? "";
-    for (const id of touchedInvariants(context.root, changedFiles(context))) {
+    for (const id of coveredInvariants(context.root, changedFiles(context))) {
       if (!new RegExp(`\\b${id}\\b`).test(verified))
-        failures.push(`"Invariants verified" does not name ${id}, which this change touches`);
+        failures.push(`"Invariants verified" does not name ${id}, which this change covers`);
     }
     return failures;
   },
