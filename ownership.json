@@ -5,7 +5,23 @@
   },
   "claude/docs": {
     "owner": "claude",
-    "paths": ["AGENTS.md", "CLAUDE.md", "GEMINI.md", ".agents/**", ".claude/**", ".agent/**", "docs/SDD.md"]
+    "paths": ["AGENTS.md", "CLAUDE.md", "GEMINI.md", ".agents/**", ".claude/**", ".agent/**"]
+  },
+  "claude/phase-4-deploy": {
+    "owner": "claude",
+    "paths": [
+      "vercel.json",
+      "package.json",
+      "README.md",
+      "docs/SDD.md",
+      "docs/TSD.md",
+      "tools/db/**",
+      "drizzle/**",
+      "src/web/server/adapters/turso/**",
+      "src/web/server/auth/**",
+      "src/web/server/cron/**",
+      "src/web/app/api/cron/**"
+    ]
   },
   "claude/gates": {
     "owner": "claude",
@@ -14,7 +30,6 @@
       "tools/gates/**",
       "tools/eslint-plugin-local/**",
       "tools/review/**",
-      "tools/db/**",
       "tools/package.json",
       "pnpm-workspace.yaml",
       ".npmrc",
@@ -32,9 +47,7 @@
       "src/web/next.config.ts",
       "tools/checks/**",
       "tools/bombadil/**",
-      "docs/TSD.md",
       "gates/**",
-      "package.json",
       "pnpm-lock.yaml",
       "knip.json",
       "tools/tsconfig.json"
@@ -110,14 +123,12 @@
       ".gitignore",
       "playwright.config.ts",
       "playwright/auth.setup.ts",
-      "README.md",
       "src/core/people/**",
       "src/web/package.json",
       "src/web/features/auth/**",
       "src/web/app/sign-in/**",
       "src/web/app/api/auth/**",
       "src/web/middleware.ts",
-      "src/web/server/auth/**",
       "src/web/server/actions/guard.ts",
       "src/web/server/actions/mock-dev.ts",
       "src/web/server/queries/**",
@@ -132,7 +143,6 @@
   "claude/open-tabs": {
     "owner": "claude",
     "paths": [
-      "drizzle/**",
       "src/core/admin/**",
       "src/core/ports/**",
       "src/core/workspace/**",
@@ -142,7 +152,6 @@
       "src/web/server/actions/types.test.ts",
       "src/web/server/actions/volunteers.ts",
       "src/web/server/actions/workspace.ts",
-      "src/web/server/adapters/turso/**",
       "src/web/server/clock.ts",
       "src/web/app/(admin)/page.tsx",
       "src/web/app/(admin)/projects/page.tsx",
