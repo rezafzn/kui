@@ -22,7 +22,8 @@
     "test:bombadil": "bombadil browser test --headless --time-limit 45s --exit-on-violation --width 1440 --height 900 http://127.0.0.1:3100/ tools/bombadil/shell.ts",
     "tokens": "node tools/tokens/write.ts",
     "db:generate": "pnpm --filter @kui/tools exec drizzle-kit generate --config db/drizzle.config.ts",
-    "db:migrate": "pnpm --filter @kui/tools exec drizzle-kit migrate --config db/drizzle.config.ts"
+    "db:migrate": "pnpm --filter @kui/tools exec drizzle-kit migrate --config db/drizzle.config.ts",
+    "db:seed-dev": "node --experimental-strip-types src/web/server/adapters/turso/seed-dev.ts"
   },
   "devDependencies": {
     "@antithesishq/bombadil": "0.8.0",

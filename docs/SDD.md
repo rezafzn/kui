@@ -274,6 +274,7 @@ The use cases in `core` are pure. A Server Action loads the records through the 
 - Work on a shared area (`core/*`, `design-system`, `shell`, `tools`, configuration) is its own assignment, serialized.
 
 ## Changelog
+- 2026-12-06 v1.3: production Turso path wires Better Auth through the Drizzle adapter on the same libSQL connection as domain data; scheduled purge complements purge-on-write via `/api/cron/purge`.
 - 2026-12-02 v1.2: cancelled projects can be reactivated to planned within 30 days and are then purged with their tasks, enrollments and recent views (INV-T6 reworded, INV-T9, INV-T10, Project.cancelledAt, reactivateProject, isProjectPurgeable). Section 7a owns INV-T9 and INV-T10 in `src/core/projects`.
 - 2026-12-01 v1.1: mock adapter seed lives in `src/web/server/adapters/mock/seed/` as the shared MemorySeed graph for mock mode and Turso adapter tests.
 - 2026-12-01 v1.0: cancelled tasks can be reactivated within 30 days and are then purged (INV-T7, INV-T8, cancelledAt, reactivateTask, isPurgeable).
