@@ -20,7 +20,8 @@
       "src/web/server/adapters/turso/**",
       "src/web/server/auth/**",
       "src/web/server/cron/**",
-      "src/web/app/api/cron/**"
+      "src/web/app/api/cron/**",
+      "src/web/features/deploy/**"
     ]
   },
   "claude/gates": {
