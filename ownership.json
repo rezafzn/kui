@@ -1,8 +1,11 @@
 {
+  "claude/ownership": {
+    "owner": "claude",
+    "paths": ["ownership.json"]
+  },
   "claude/root-cleanup": {
     "owner": "claude",
     "paths": [
-      "ownership.json",
       "AGENTS.md",
       "package.json",
       "docs/TSD.md",
