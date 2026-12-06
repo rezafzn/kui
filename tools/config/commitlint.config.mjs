@@ -1,4 +1,4 @@
-const trailer = /^(Co-Authored-By|Claude-Session): \S.*$/;
+const trailer = /^(Co-Authored-By|Claude-Session): \S.*$/i;
 
 const bodyTrailersOnly = (parsed) => {
   const lines = (parsed.raw ?? "").split("\n").slice(1);
