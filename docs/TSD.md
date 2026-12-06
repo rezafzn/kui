@@ -1,6 +1,6 @@
 # TSD: KUI Volunteer Tracker
 
-Status: draft v0.12, 2026-12-06. Living document; every change is recorded in the changelog. This document turns the SDD into concrete settings, gates and checks. Sections 12 and 13 are the Phase 2 proposal: the gate catalogue and the Phase 3 build order.
+Status: draft v0.14, 2026-12-06. Living document; every change is recorded in the changelog. This document turns the SDD into concrete settings, gates and checks. Sections 12 and 13 are the Phase 2 proposal: the gate catalogue and the Phase 3 build order.
 
 ## 1. Repository root
 
@@ -23,6 +23,7 @@ design/                  tokens.json, baselines/
 ownership.json           branch → owner → owned paths
 gates/corrections.json   every agent correction → the gate that now prevents it
 tools/
+  config/                dependency-cruiser, commitlint and knip configs
   eslint-plugin-local/   custom ESLint rules
   checks/                structure and policy checks (section 5)
   gates/                 gate self-tests (section 12)
@@ -33,8 +34,10 @@ package.json             root scripts: gate, gate:*, and the dev tool dependenci
 pnpm-workspace.yaml      packages: src/core, src/web, tools; onlyBuiltDependencies
 .node-version            Node.js LTS major, read by CI and Vercel
 lefthook.yml             local hooks (section 6)
-eslint.config.mjs, stylelint.config.mjs, .dependency-cruiser.cjs, knip.json,
-commitlint.config.mjs, vitest.config.ts, playwright.config.ts, tsconfig.base.json
+.prettierignore          paths Prettier skips
+eslint.config.mjs, stylelint.config.mjs, vitest.config.ts, playwright.config.ts,
+tsconfig.base.json       tool configs discovered at the repository root
+vercel.json              deployment settings
 ```
 
 `package.json` sets `packageManager` to an exact pnpm version and `engines.node` to the LTS major; `.npmrc` sets `engine-strict=true` and `save-exact=true`. Every dependency is pinned to an exact version chosen at scaffold time.
@@ -126,7 +129,7 @@ Structure:
 Policy (needs the pull request context, so it runs in CI only):
 - **branch-name**, **owned-paths**, **ownership-disjoint**, **one-pr-per-branch**: section 6.
 - **pr-title**: commitlint on the pull request title, because a squash merge makes it the commit on `main`.
-- **pr-body**: the description must contain the template's two headings, "Gates passed" and "Invariants verified", and must not cite size: it fails on patterns such as `lines? (of code|changed|added|removed)`, `LOC`, `files? changed`, `[+-]\d+ / [+-]\d+` and `diff size`.
+- **pr-body**: the description must contain the template's two headings, "Gates passed" and "Invariants verified", and must not cite size: it fails on patterns such as `lines? (of code|changed|added|removed)`, `LOC`, `files? changed`, `[+-]\d+ / [+-]\d+` and `diff size`. It requires an invariant id only when a changed file is that invariant's covered behavior: a test under the SDD section 7a owner whose name starts with the id, or a module that test imports and that stays under the same owner. Another file under the owner, such as `tools/gates/depcruise.ts` beside the INV-D1, INV-D3 and INV-S1 tests, does not by itself require those ids.
 - **ruleset-present**: reads the live ruleset on `main` through the GitHub API and fails if it differs from `.github/rulesets/main.json`.
 
 ## 6. Branching and ownership
@@ -134,7 +137,7 @@ Policy (needs the pull request context, so it runs in CI only):
 - **Branch name**: `branch-name` requires `^(claude|antigravity)/[a-z0-9-]+$`, and the whole name must be a key in `ownership.json`.
 - **ownership.json**: `{ "<branch>": { "owner": "<agent>", "paths": ["src/web/features/projects/**", …] } }`. Written by the orchestrator before work starts, on its own branch `claude/ownership`, which owns only `ownership.json`.
 - **Read from the base**: CI reads `ownership.json` from `main`, never from the pull request, so a branch cannot grant itself paths. Bootstrap: while `main` has no `ownership.json`, only a pull request that adds it may pass `owned-paths`, and it must also add `.github/rulesets/main.json`.
-- **Owned paths**: CI fails when a PR changes a file outside its branch's `paths`. Two branches may not list overlapping paths; `ownership-disjoint` enforces that. Gate configuration (`*.config.*`, `.dependency-cruiser.cjs`, `knip.json`, `tsconfig*.json`, `tools/`, `.github/`, `lefthook.yml`) is owned only by a gates branch, so a feature branch cannot relax a gate. A workspace manifest (`src/core/package.json`, `src/web/package.json`) belongs to the branch that writes the code using its dependencies, because knip rejects a dependency nothing imports; `deps-documented` still checks every entry against section 3. Because of that, `owned-paths` accepts a `pnpm-lock.yaml` change when the same PR changes a `package.json` the branch owns.
+- **Owned paths**: CI fails when a PR changes a file outside its branch's `paths`. Two branches may not list overlapping paths; `ownership-disjoint` enforces that. Gate configuration (`*.config.*`, `tools/config/*`, `tsconfig*.json`, `tools/` outside `tools/config/`, `.github/`, `lefthook.yml`) is owned only by a gates or root-cleanup branch, so a feature branch cannot relax a gate. A workspace manifest (`src/core/package.json`, `src/web/package.json`) belongs to the branch that writes the code using its dependencies, because knip rejects a dependency nothing imports; `deps-documented` still checks every entry against section 3. Because of that, `owned-paths` accepts a `pnpm-lock.yaml` change when the same PR changes a `package.json` the branch owns.
 - **Local hooks** (lefthook): `pre-commit` rejects commits on `main` and runs the staged-file lint; `commit-msg` runs commitlint; `pre-push` runs `pnpm gate:fast` (types, lint, structure, unit tests). Hooks can be skipped locally, so CI repeats every one of them.
 - **Commit messages** (hook and CI): commitlint with `header-max-length 60`, `body-empty`, `subject-case lower-case`, `subject-full-stop never`, type enum `feat fix refactor test build ci chore docs`, and a footer allowlist that accepts only the attribution trailers `Co-Authored-By` and `Claude-Session`.
 - **Rebase before PR**: the ruleset's "require branch up to date" plus linear history.
@@ -196,7 +199,7 @@ The verification layer has two parts. The mechanical part is required and needs 
 SDD section 7a gives each invariant an owner path and a kind. From that table:
 - **invariants-covered**: for each invariant whose owner path exists, a test whose name starts with the id must exist and must have run in the same CI run. An invariant whose owner path does not exist yet is listed as "not yet owned" in the job summary, not failed. This lets the check run from Phase 3, before any domain code exists.
 - **invariant-kind**: the test for an invariant matches its kind. *Property*: the test file imports `fast-check`. *e2e*: the test is in a `*.e2e.ts` file. *Lint*: the test is a gate self-test in `tools/gates` that writes the violating code and expects the gate to fail. *Type*: either such a self-test, or a `*.test.ts` in the owner path that asserts with `expectTypeOf(...).not.toExtend<…>()` (or another negative `.not.to…Type…` matcher) that the invalid shape is not assignable; `gate:types` compiles it, so the assertion fails the build if the type allows the invalid shape. *Component*: a `*.test.tsx` file. An invariant with two kinds needs a test of each.
-- **invariants-touched**: maps the changed paths of the pull request to invariant owners and writes the list of ids into the job summary. The PR description's "Invariants verified" heading must name each of them; `pr-body` checks that.
+- **invariants-touched**: maps the changed paths of the pull request to invariant owners and writes the list of ids into the job summary. `pr-body` requires an id from that list only when a changed file is the invariant's test, or a module that test imports under the owner. Omitting INV-D1, INV-D3 or INV-S1 does not fail policy when the diff leaves those tests and their owner-local imports untouched.
 
 ### AI reviewer (advisory)
 The `review` job runs a reviewer with the fixed prompt in `.agents/rules/verify.md` and posts its JSON as a PR comment. It receives the `invariants-touched` list, the diff, the SDD and the Figma frames the PR names. A false field or a non-empty `bugs` list marks the job red, but the job is not required, so a missing or changed AI provider never blocks a merge. The reviewer that runs it is replaceable; the prompt and the JSON schema are the contract. A finding states the input and the wrong result, never a hedge. Antigravity review comes after all required gates pass.
@@ -310,6 +313,8 @@ One branch, `claude/foundation`, owning everything outside `docs/` and `src/*/fe
 8. The pull request lists every gate id with its red and green self-test result.
 
 ## Changelog
+- 2026-12-06 v0.14: `pr-body` requires an invariant id only for that invariant's test and the modules it imports under its SDD owner. A change elsewhere under the owner, including other files in `tools/gates`, no longer fails for omitting INV-D1, INV-D3 or INV-S1. A diff that edits the covered test without naming the id still fails. The proof is in `tools/gates/knip.test.ts`.
+- 2026-12-06 v0.13: Phase 5 root cleanup — Prettier `printWidth` in root `package.json`; `dependency-cruiser`, commitlint and knip configs under `tools/config/`; `gate:lint`, lefthook `commit-msg`, policy commitlint and gate self-tests point at the new paths.
 - 2026-12-06 v0.12: Phase 4 deploy — section 6c (Vercel env vars, daily purge cron with `CRON_SECRET`); Turso dev seed script and mock/Turso parity test; Better Auth Drizzle tables in `auth-schema.ts`.
 - 2026-12-02 v0.11: `@antithesishq/bombadil` for property-based UI exploration; `scale` token group for the 67% canvas zoom.
 - 2026-12-01 v0.10: `markdown-allowlist` permits `src/web/server/adapters/mock/seed/README.md` for the deterministic tracker seed guide.
