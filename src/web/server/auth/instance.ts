@@ -1,12 +1,14 @@
 import { betterAuth } from "better-auth";
+import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { memoryAdapter } from "better-auth/adapters/memory";
 import { nextCookies } from "better-auth/next-js";
 import { username } from "better-auth/plugins";
 import { env } from "node:process";
+import * as authSchema from "../adapters/turso/auth-schema";
+import { tursoDatabase } from "../adapters/turso/backend";
 import { fixtureSeed } from "../adapters/mock/fixtures";
 import { devSeedPassword } from "./dev-credentials";
 import { authMemoryDb } from "./memory-store";
-import { tursoAuthDatabase } from "./drizzle-auth";
 
 const secret = (): string => {
   const value = env["BETTER_AUTH_SECRET"];
@@ -18,13 +20,6 @@ const secret = (): string => {
 const baseURL = (): string => env["BETTER_AUTH_URL"] ?? "http://127.0.0.1:3000";
 
 const dataSource = (): "mock" | "turso" => (env["KUI_DATA"] === "turso" ? "turso" : "mock");
-
-const database = () => {
-  if (dataSource() === "turso" && tursoAuthDatabase !== null) {
-    throw new Error("Turso auth wiring is not enabled until Phase 4.");
-  }
-  return memoryAdapter(authMemoryDb());
-};
 
 let seeded = false;
 
@@ -75,28 +70,40 @@ type KuiAuth = ReturnType<typeof betterAuth>;
 
 let current: KuiAuth | undefined;
 
-const createAuth = (): KuiAuth =>
-  betterAuth({
-    secret: secret(),
-    baseURL: baseURL(),
-    basePath: "/api/auth",
-    database: database(),
-    emailAndPassword: { enabled: true },
-    session: {
-      expiresIn: 60 * 60 * 24,
-      updateAge: 60 * 60 * 12,
-      cookieCache: {
-        enabled: true,
-        maxAge: 60 * 60 * 24,
-      },
+const authOptions = () => ({
+  secret: secret(),
+  baseURL: baseURL(),
+  basePath: "/api/auth",
+  emailAndPassword: { enabled: true },
+  session: {
+    expiresIn: 60 * 60 * 24,
+    updateAge: 60 * 60 * 12,
+    cookieCache: {
+      enabled: true,
+      maxAge: 60 * 60 * 24,
     },
-    plugins: [username(), nextCookies()],
-    user: {
-      additionalFields: {
-        role: { type: "string", required: false },
-      },
+  },
+  plugins: [username(), nextCookies()],
+  user: {
+    additionalFields: {
+      role: { type: "string" as const, required: false },
     },
+  },
+});
+
+const createAuth = (): KuiAuth => {
+  const shared = authOptions();
+  if (dataSource() === "turso") {
+    return betterAuth({
+      ...shared,
+      database: drizzleAdapter(tursoDatabase(), { provider: "sqlite", schema: authSchema }),
+    }) as unknown as KuiAuth;
+  }
+  return betterAuth({
+    ...shared,
+    database: memoryAdapter(authMemoryDb()),
   }) as unknown as KuiAuth;
+};
 
 const getAuth = (): KuiAuth => {
   current ??= createAuth();

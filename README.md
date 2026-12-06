@@ -37,7 +37,9 @@ TypeScript, Next.js (App Router) and React, CSS Modules with tokens generated fr
 
 Node.js 22 and pnpm 10. `pnpm install` also installs the git hooks. `pnpm gate` runs every required check.
 
-Local mock mode (default) uses deterministic seed data. Sign in at `/sign-in` with a seed username and the dev password documented in `src/web/server/adapters/mock/seed/README.md` (`kui-dev-seed` by default). Set `BETTER_AUTH_SECRET` and `BETTER_AUTH_URL` when deploying; Turso auth wiring lands in Phase 4.
+Local mock mode (default) uses deterministic seed data. Sign in at `/sign-in` with a seed username and the dev password documented in `src/web/server/adapters/mock/seed/README.md` (`kui-dev-seed` by default).
+
+**Turso / Vercel (admin deploy):** set `KUI_DATA=turso`, `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, and `CRON_SECRET` per `docs/TSD.md` sections 6b–6c. Run `pnpm db:migrate` before promoting; for `kui-dev` only, `KUI_ALLOW_TURSO_SEED=1 pnpm db:seed-dev` loads the fixture after migrate.
 
 ## How work happens
 

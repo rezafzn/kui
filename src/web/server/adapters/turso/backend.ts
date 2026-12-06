@@ -173,10 +173,13 @@ export const databaseBackend = (db: Database, clock: Clock): Backend => {
   };
 };
 
-export const tursoBackend = (): Backend => {
+export const tursoClient = (): Client => {
   const url = env["TURSO_DATABASE_URL"];
   if (url === undefined || url === "") throw new Error("TURSO_DATABASE_URL is not set");
   const authToken = env["TURSO_AUTH_TOKEN"];
-  const client = createClient(authToken === undefined ? { url } : { url, authToken });
-  return databaseBackend(connect(client), systemClock);
+  return createClient(authToken === undefined || authToken === "" ? { url } : { url, authToken });
 };
+
+export const tursoDatabase = (): Database => connect(tursoClient());
+
+export const tursoBackend = (): Backend => databaseBackend(tursoDatabase(), systemClock);
