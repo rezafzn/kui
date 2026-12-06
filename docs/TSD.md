@@ -1,6 +1,6 @@
 # TSD: KUI Volunteer Tracker
 
-Status: draft v0.12, 2026-12-06. Living document; every change is recorded in the changelog. This document turns the SDD into concrete settings, gates and checks. Sections 12 and 13 are the Phase 2 proposal: the gate catalogue and the Phase 3 build order.
+Status: draft v0.13, 2026-12-06. Living document; every change is recorded in the changelog. This document turns the SDD into concrete settings, gates and checks. Sections 12 and 13 are the Phase 2 proposal: the gate catalogue and the Phase 3 build order.
 
 ## 1. Repository root
 
@@ -23,6 +23,7 @@ design/                  tokens.json, baselines/
 ownership.json           branch → owner → owned paths
 gates/corrections.json   every agent correction → the gate that now prevents it
 tools/
+  config/                dependency-cruiser, commitlint and knip configs
   eslint-plugin-local/   custom ESLint rules
   checks/                structure and policy checks (section 5)
   gates/                 gate self-tests (section 12)
@@ -33,8 +34,10 @@ package.json             root scripts: gate, gate:*, and the dev tool dependenci
 pnpm-workspace.yaml      packages: src/core, src/web, tools; onlyBuiltDependencies
 .node-version            Node.js LTS major, read by CI and Vercel
 lefthook.yml             local hooks (section 6)
-eslint.config.mjs, stylelint.config.mjs, .dependency-cruiser.cjs, knip.json,
-commitlint.config.mjs, vitest.config.ts, playwright.config.ts, tsconfig.base.json
+.prettierignore          paths Prettier skips
+eslint.config.mjs, stylelint.config.mjs, vitest.config.ts, playwright.config.ts,
+tsconfig.base.json       tool configs discovered at the repository root
+vercel.json              deployment settings
 ```
 
 `package.json` sets `packageManager` to an exact pnpm version and `engines.node` to the LTS major; `.npmrc` sets `engine-strict=true` and `save-exact=true`. Every dependency is pinned to an exact version chosen at scaffold time.
@@ -134,7 +137,7 @@ Policy (needs the pull request context, so it runs in CI only):
 - **Branch name**: `branch-name` requires `^(claude|antigravity)/[a-z0-9-]+$`, and the whole name must be a key in `ownership.json`.
 - **ownership.json**: `{ "<branch>": { "owner": "<agent>", "paths": ["src/web/features/projects/**", …] } }`. Written by the orchestrator before work starts, on its own branch `claude/ownership`, which owns only `ownership.json`.
 - **Read from the base**: CI reads `ownership.json` from `main`, never from the pull request, so a branch cannot grant itself paths. Bootstrap: while `main` has no `ownership.json`, only a pull request that adds it may pass `owned-paths`, and it must also add `.github/rulesets/main.json`.
-- **Owned paths**: CI fails when a PR changes a file outside its branch's `paths`. Two branches may not list overlapping paths; `ownership-disjoint` enforces that. Gate configuration (`*.config.*`, `.dependency-cruiser.cjs`, `knip.json`, `tsconfig*.json`, `tools/`, `.github/`, `lefthook.yml`) is owned only by a gates branch, so a feature branch cannot relax a gate. A workspace manifest (`src/core/package.json`, `src/web/package.json`) belongs to the branch that writes the code using its dependencies, because knip rejects a dependency nothing imports; `deps-documented` still checks every entry against section 3. Because of that, `owned-paths` accepts a `pnpm-lock.yaml` change when the same PR changes a `package.json` the branch owns.
+- **Owned paths**: CI fails when a PR changes a file outside its branch's `paths`. Two branches may not list overlapping paths; `ownership-disjoint` enforces that. Gate configuration (`*.config.*`, `tools/config/*`, `tsconfig*.json`, `tools/` outside `tools/config/`, `.github/`, `lefthook.yml`) is owned only by a gates or root-cleanup branch, so a feature branch cannot relax a gate. A workspace manifest (`src/core/package.json`, `src/web/package.json`) belongs to the branch that writes the code using its dependencies, because knip rejects a dependency nothing imports; `deps-documented` still checks every entry against section 3. Because of that, `owned-paths` accepts a `pnpm-lock.yaml` change when the same PR changes a `package.json` the branch owns.
 - **Local hooks** (lefthook): `pre-commit` rejects commits on `main` and runs the staged-file lint; `commit-msg` runs commitlint; `pre-push` runs `pnpm gate:fast` (types, lint, structure, unit tests). Hooks can be skipped locally, so CI repeats every one of them.
 - **Commit messages** (hook and CI): commitlint with `header-max-length 60`, `body-empty`, `subject-case lower-case`, `subject-full-stop never`, type enum `feat fix refactor test build ci chore docs`, and a footer allowlist that accepts only the attribution trailers `Co-Authored-By` and `Claude-Session`.
 - **Rebase before PR**: the ruleset's "require branch up to date" plus linear history.
@@ -310,6 +313,7 @@ One branch, `claude/foundation`, owning everything outside `docs/` and `src/*/fe
 8. The pull request lists every gate id with its red and green self-test result.
 
 ## Changelog
+- 2026-12-06 v0.13: Phase 5 root cleanup — Prettier `printWidth` in root `package.json`; `dependency-cruiser`, commitlint and knip configs under `tools/config/`; `gate:lint`, lefthook `commit-msg`, policy commitlint and gate self-tests point at the new paths.
 - 2026-12-06 v0.12: Phase 4 deploy — section 6c (Vercel env vars, daily purge cron with `CRON_SECRET`); Turso dev seed script and mock/Turso parity test; Better Auth Drizzle tables in `auth-schema.ts`.
 - 2026-12-02 v0.11: `@antithesishq/bombadil` for property-based UI exploration; `scale` token group for the 67% canvas zoom.
 - 2026-12-01 v0.10: `markdown-allowlist` permits `src/web/server/adapters/mock/seed/README.md` for the deterministic tracker seed guide.

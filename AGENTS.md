@@ -9,7 +9,10 @@ The single source of truth for every AI agent in this repository. `CLAUDE.md` an
 4. `docs/DESIGN.md`: tokens, components and states.
 
 ## Current phase
-Phases 1 and 2 are done. Phase 3 adds the scaffold and every gate in TSD section 12, each proven by a self-test. A gate that exists is the rule. Rules no gate covers stay in `.agents/rules/`.
+Phases 1–4 are done. Phase 5 is repository cleanup and go-live readiness; a gate that exists is the rule. Rules no gate covers stay in `.agents/rules/`.
+
+## Tooling config
+Prettier settings live in `package.json` under `prettier`. Shared gate configs live under `tools/config/` (`dependency-cruiser.cjs`, `commitlint.config.mjs`, `knip.json`). ESLint, Stylelint, Vitest, and Playwright configs stay at the repository root because those tools discover them there by convention.
 
 ## Commands
 - `pnpm gate`: every required job, in CI order. Run it before opening a pull request.

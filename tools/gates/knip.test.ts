@@ -21,7 +21,7 @@ test("knip fails on an unused export and accepts a web e2e spec as an entry", ()
       ].join("\n"),
     },
     violations: [{ [internal]: "export const used = 1;\n\nexport const unused = 2;\n" }],
-    commands: [bin("knip")],
+    commands: [bin("knip", "--config", "tools/config/knip.json")],
     marker: "Unused exports",
   });
 });

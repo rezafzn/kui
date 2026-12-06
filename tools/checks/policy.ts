@@ -65,7 +65,7 @@ const pullRequest = ({ env }: Context): PullRequestEvent["pull_request"] => {
 const commitlint = (root: string, message: string): { ok: boolean; output: string } => {
   const result = spawnSync(
     join(root, "node_modules/.bin/commitlint"),
-    ["--config", join(root, "commitlint.config.mjs")],
+    ["--config", join(root, "tools/config/commitlint.config.mjs")],
     { cwd: root, input: message, encoding: "utf8" },
   );
   return { ok: result.status === 0, output: `${result.stdout}${result.stderr}` };
