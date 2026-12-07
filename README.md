@@ -12,8 +12,10 @@ Phases 1–4 are complete. The admin and volunteer apps run on deterministic moc
 | 2 | Verification layer and foundation | done |
 | 3 | Repository scaffold with every gate proven by a failing and a passing run | done |
 | 4 | Design system, Turso persistence, Better Auth, deploy and purge cron | done |
-| 5 | Go-live cleanup, ownership for parallel feature work | in progress |
-| 6 | Report every correction and the gate that now prevents it | planned |
+| 5 | Cleanup / docs / deploy / admin go-live | planned |
+| 6 | Volunteer foundation + volunteer-home | planned |
+| 7 | project-enrollment | planned |
+| 8 | my-progress + report-export + v1 close | planned |
 
 ## Documents
 
