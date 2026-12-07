@@ -1,8 +1,11 @@
 {
+  "claude/ownership": {
+    "owner": "claude",
+    "paths": ["ownership.json"]
+  },
   "claude/root-cleanup": {
     "owner": "claude",
     "paths": [
-      "ownership.json",
       "AGENTS.md",
       "package.json",
       "docs/TSD.md",
@@ -115,7 +118,16 @@
   "claude/design-system": {
     "owner": "claude",
     "paths": [
-      "src/web/shell/**",
+      "src/web/shell/App*",
+      "src/web/shell/Nav*",
+      "src/web/shell/Open*",
+      "src/web/shell/Sidebar*",
+      "src/web/shell/User*",
+      "src/web/shell/active*",
+      "src/web/shell/admin*",
+      "src/web/shell/index.ts",
+      "src/web/shell/logo.png",
+      "src/web/shell/static-image.d.ts",
       "src/web/app/layout.tsx",
       "src/web/app/layout.module.css",
       "src/web/app/design-system/**",
@@ -190,7 +202,13 @@
       "src/web/middleware.ts",
       "src/web/server/actions/guard.ts",
       "src/web/server/actions/mock-dev.ts",
-      "src/web/server/queries/**",
+      "src/web/server/queries/analytics.ts",
+      "src/web/server/queries/home.ts",
+      "src/web/server/queries/projects.ts",
+      "src/web/server/queries/queries.test.ts",
+      "src/web/server/queries/read.ts",
+      "src/web/server/queries/tasks.ts",
+      "src/web/server/queries/volunteers.ts",
       "src/web/server/data/**",
       "src/web/server/adapters/mock/**",
       "src/web/app/(admin)/layout.tsx",
@@ -277,5 +295,32 @@
   "claude/my-progress": {
     "owner": "claude",
     "paths": ["src/web/features/my-progress/**", "src/web/app/(volunteer)/my-progress/**"]
+  },
+  "claude/volunteer-layout": {
+    "owner": "claude",
+    "paths": ["src/web/app/(volunteer)/layout*"]
+  },
+  "claude/volunteer-shell": {
+    "owner": "claude",
+    "paths": [
+      "src/web/shell/VolunteerShell*",
+      "src/web/shell/VolunteerSidebar*",
+      "src/web/shell/volunteerNav*"
+    ]
+  },
+  "claude/volunteer-server": {
+    "owner": "claude",
+    "paths": [
+      "src/web/server/queries/volunteer-home*",
+      "src/web/server/queries/volunteer-projects*",
+      "src/web/server/queries/volunteer-tasks*",
+      "src/web/server/actions/volunteer-home*",
+      "src/web/server/actions/volunteer-projects*",
+      "src/web/server/actions/volunteer-tasks*"
+    ]
+  },
+  "claude/volunteer-projects-board": {
+    "owner": "claude",
+    "paths": ["src/web/features/projects/Volunteer*", "src/web/features/task-board/Volunteer*"]
   }
 }
