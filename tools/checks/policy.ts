@@ -73,7 +73,7 @@ const commitlint = (root: string, message: string): { ok: boolean; output: strin
   return { ok: result.status === 0, output: `${result.stdout}${result.stderr}` };
 };
 
-const branchPattern = /^(claude|antigravity)\/[a-z0-9-]+$/;
+const branchPattern = /^(claude|antigravity|reza|cursor)\/[a-z0-9-]+$/;
 
 export const branchName: Check = {
   id: "branch-name",
