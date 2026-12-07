@@ -1,6 +1,6 @@
 # TSD: KUI Volunteer Tracker
 
-Status: draft v0.14, 2026-12-06. Living document; every change is recorded in the changelog. This document turns the SDD into concrete settings, gates and checks. Sections 12 and 13 are the Phase 2 proposal: the gate catalogue and the Phase 3 build order.
+Status: draft v0.15, 2026-12-07. Living document; every change is recorded in the changelog. This document turns the SDD into concrete settings, gates and checks. Sections 12 and 13 are the Phase 2 proposal: the gate catalogue and the Phase 3 build order.
 
 ## 1. Repository root
 
@@ -134,7 +134,7 @@ Policy (needs the pull request context, so it runs in CI only):
 
 ## 6. Branching and ownership
 - **Default branch protection** (GitHub ruleset on `main`, kept in `.github/rulesets/main.json`): no direct pushes, no force pushes, no deletion; pull request required; all required CI jobs pass; branch up to date; linear history; squash merge only. Repository setting: delete the head branch on merge.
-- **Branch name**: `branch-name` requires `^(claude|antigravity)/[a-z0-9-]+$`, and the whole name must be a key in `ownership.json`.
+- **Branch name**: `branch-name` requires `^(claude|antigravity|reza|cursor)/[a-z0-9-]+$`, and the whole name must be a key in `ownership.json`.
 - **ownership.json**: `{ "<branch>": { "owner": "<agent>", "paths": ["src/web/features/projects/**", …] } }`. Written by the orchestrator before work starts, on its own branch `claude/ownership`, which owns only `ownership.json`.
 - **Read from the base**: CI reads `ownership.json` from `main`, never from the pull request, so a branch cannot grant itself paths. Bootstrap: while `main` has no `ownership.json`, only a pull request that adds it may pass `owned-paths`, and it must also add `.github/rulesets/main.json`.
 - **Owned paths**: CI fails when a PR changes a file outside its branch's `paths`. Two branches may not list overlapping paths; `ownership-disjoint` enforces that. Gate configuration (`*.config.*`, `tools/config/*`, `tsconfig*.json`, `tools/` outside `tools/config/`, `.github/`, `lefthook.yml`) is owned only by a gates or root-cleanup branch, so a feature branch cannot relax a gate. A workspace manifest (`src/core/package.json`, `src/web/package.json`) belongs to the branch that writes the code using its dependencies, because knip rejects a dependency nothing imports; `deps-documented` still checks every entry against section 3. Because of that, `owned-paths` accepts a `pnpm-lock.yaml` change when the same PR changes a `package.json` the branch owns.
@@ -289,7 +289,7 @@ Every gate has an id. `gates/corrections.json` and PRs refer to these ids. Each 
 | `commit-msg` | commitlint | `Fixed the board.` and a message with a body |
 | `pr-title` | commitlint | a PR title over 60 characters |
 | `pr-body` | check | a description saying "+120 / -40 lines" |
-| `branch-name` | check | `feature/x`, and a valid name missing from `ownership.json` |
+| `branch-name` | check | `feature/x`, an unregistered `reza/` or `cursor/` name, and a valid name missing from `ownership.json` |
 | `owned-paths` | check | a change outside the branch's paths; a lockfile change without an owned `package.json` |
 | `ownership-disjoint` | check | two branches owning `src/core/**` |
 | `one-pr-per-branch` | check | a second open PR from the same head |
@@ -313,6 +313,7 @@ One branch, `claude/foundation`, owning everything outside `docs/` and `src/*/fe
 8. The pull request lists every gate id with its red and green self-test result.
 
 ## Changelog
+- 2026-12-07 v0.15: `branch-name` also accepts `reza/` and `cursor/` prefixes (Phase 6: Reza-owned UI branches and Cursor-owned data/auth). `claude` and `antigravity` stay valid. Proof in `tools/gates/branch-name.test.ts`.
 - 2026-12-06 v0.14: `pr-body` requires an invariant id only for that invariant's test and the modules it imports under its SDD owner. A change elsewhere under the owner, including other files in `tools/gates`, no longer fails for omitting INV-D1, INV-D3 or INV-S1. A diff that edits the covered test without naming the id still fails. The proof is in `tools/gates/knip.test.ts`.
 - 2026-12-06 v0.13: Phase 5 root cleanup — Prettier `printWidth` in root `package.json`; `dependency-cruiser`, commitlint and knip configs under `tools/config/`; `gate:lint`, lefthook `commit-msg`, policy commitlint and gate self-tests point at the new paths.
 - 2026-12-06 v0.12: Phase 4 deploy — section 6c (Vercel env vars, daily purge cron with `CRON_SECRET`); Turso dev seed script and mock/Turso parity test; Better Auth Drizzle tables in `auth-schema.ts`.
