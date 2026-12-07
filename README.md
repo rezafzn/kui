@@ -41,6 +41,26 @@ Node.js 22 and pnpm 10. `pnpm install` also installs the git hooks. `pnpm gate` 
 
 Local mock mode (default) uses deterministic seed data. Sign in at `/sign-in` with a seed username and the dev password documented in `src/web/server/adapters/mock/seed/README.md` (`kui-dev-seed` by default).
 
+### Run locally for debugging
+
+Mock mode needs no database or Turso credentials. From the repository root:
+
+```bash
+pnpm install
+pnpm --filter @kui/web exec next dev --port 3000
+```
+
+Open [http://127.0.0.1:3000](http://127.0.0.1:3000). Better Auth defaults to that origin in development; if you pick another port, set `BETTER_AUTH_URL` to the same origin with no trailing slash (for example `BETTER_AUTH_URL=http://127.0.0.1:3000`).
+
+Sign in with a seed **username** (for example `reza` or `ayu.lestari`) and the dev password above. In development, the mock dev bar can reset in-memory seed data after you try server actions or edits.
+
+For a production build closer to CI and Playwright (port 3100):
+
+```bash
+pnpm --filter @kui/web build
+BETTER_AUTH_URL=http://127.0.0.1:3100 KUI_DEV_SEED_PASSWORD=kui-dev-seed pnpm --filter @kui/web start --port 3100
+```
+
 **Turso / Vercel (admin deploy):** set `KUI_DATA=turso`, `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, and `CRON_SECRET` per `docs/TSD.md` sections 6b–6c. Run `pnpm db:migrate` before promoting; for `kui-dev` only, `KUI_ALLOW_TURSO_SEED=1 pnpm db:seed-dev` loads the fixture after migrate.
 
 ## How work happens
