@@ -284,8 +284,8 @@
     "owner": "claude",
     "paths": ["src/web/features/report-export/**", "src/web/app/api/export/**"]
   },
-  "claude/volunteer-home": {
-    "owner": "claude",
+  "reza/volunteer-home": {
+    "owner": "reza",
     "paths": ["src/web/features/volunteer-home/**", "src/web/app/(volunteer)/page.tsx"]
   },
   "claude/project-enrollment": {
@@ -296,20 +296,20 @@
     "owner": "claude",
     "paths": ["src/web/features/my-progress/**", "src/web/app/(volunteer)/my-progress/**"]
   },
-  "claude/volunteer-layout": {
-    "owner": "claude",
+  "reza/volunteer-layout": {
+    "owner": "reza",
     "paths": ["src/web/app/(volunteer)/layout*"]
   },
-  "claude/volunteer-shell": {
-    "owner": "claude",
+  "reza/volunteer-shell": {
+    "owner": "reza",
     "paths": [
       "src/web/shell/VolunteerShell*",
       "src/web/shell/VolunteerSidebar*",
       "src/web/shell/volunteerNav*"
     ]
   },
-  "claude/volunteer-server": {
-    "owner": "claude",
+  "cursor/volunteer-server": {
+    "owner": "cursor",
     "paths": [
       "src/web/server/queries/volunteer-home*",
       "src/web/server/queries/volunteer-projects*",
