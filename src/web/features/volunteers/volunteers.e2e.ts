@@ -6,6 +6,7 @@ const failingImpacts = new Set(["serious", "critical"]);
 test.beforeEach(async ({ page }) => {
   await page.goto("/volunteers");
   await expect(page.getByRole("heading", { level: 1, name: "Volunteers" })).toBeVisible();
+  await expect(page.getByRole("table", { name: "Volunteers" })).toBeVisible();
 });
 
 test("the volunteers table lists active volunteers with their division and role", async ({ page }) => {
@@ -22,6 +23,13 @@ test("the division filter narrows the table to one division", async ({ page }) =
   const table = page.getByRole("table", { name: "Volunteers" });
   await expect(table.getByRole("row").filter({ hasText: "Bima Saputra" })).toBeVisible();
   await expect(table.getByRole("row").filter({ hasText: "Ayu Lestari" })).toHaveCount(0);
+});
+
+test("the role menu filters the table", async ({ page }) => {
+  await page.getByRole("button", { name: "All roles" }).click();
+  await page.getByRole("menuitemradio", { name: "Member" }).click();
+  const table = page.getByRole("table", { name: "Volunteers" });
+  await expect(table.getByRole("row").filter({ hasText: "Division head" })).toHaveCount(0);
 });
 
 test("a search that matches nobody shows no results and Clear filters restores the table", async ({
