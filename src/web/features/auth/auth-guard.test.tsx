@@ -1,5 +1,7 @@
 import { env } from "node:process";
 import { afterEach, describe, expect, test, vi } from "vitest";
+import { volunteerAction } from "../../server/actions/guard";
+import { volunteerRead } from "../../server/queries/read";
 import { requireAdmin, requireVolunteer } from "./index";
 import { requireViewer } from "./queries";
 
@@ -14,6 +16,8 @@ afterEach(() => {
 
 describe("auth guards", () => {
   test("requireVolunteer is exported for volunteer layouts", () => {
+    expect(volunteerAction).toBeTypeOf("function");
+    expect(volunteerRead).toBeTypeOf("function");
     expect(requireViewer).toBeTypeOf("function");
     expect(requireAdmin).toBeTypeOf("function");
     expect(requireVolunteer).toBeTypeOf("function");

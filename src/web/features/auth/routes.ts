@@ -1,8 +1,8 @@
 import type { Role } from "@kui/core/people";
 import type { Route } from "next";
 
-export const adminHomePath = "/";
-export const volunteerHomePath = "/";
+const adminHomePath = "/";
+const volunteerHomePath = "/";
 
 export const homePathFor = (role: Role): Route => (role === "admin" ? adminHomePath : volunteerHomePath);
 
