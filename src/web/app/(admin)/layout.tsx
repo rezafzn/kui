@@ -7,13 +7,14 @@ import { MockDevPanel, OpenTabsPanel } from "../../features/open-tabs";
 
 export const dynamic = "force-dynamic";
 
+const requestPath = (headerStore: Headers): string => headerStore.get("x-kui-pathname") ?? "/";
+
 export default async function AdminLayout({ children }: { readonly children: ReactNode }) {
   const gate = await requireAdmin();
   if (!gate.ok) {
     const volunteer = await requireVolunteer();
     if (!volunteer.ok) redirect("/sign-in");
-    const pathname = (await headers()).get("x-kui-pathname") ?? "/";
-    if (pathname !== "/") redirect("/");
+    if (requestPath(await headers()) !== "/") redirect("/");
     notFound();
   }
   return (
