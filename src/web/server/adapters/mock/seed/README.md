@@ -82,7 +82,7 @@ Examples:
 | Ayu Lestari | `ayu.lestari` | volunteer |
 | Archived volunteer (INV-S3) | `joko.santoso` | volunteer |
 
-The mock dev bar (development only) offers **Reset seed** to reload `fixtureSeed`, clear in-memory edits, and reset Better Auth's memory adapter. Use **Sign out** and sign in again to switch users.
+After sign-in, `reza` lands on `/` as admin and `ayu.lestari` lands on `/` as volunteer. The mock dev bar (development only) offers **Reset seed** to reload `fixtureSeed`, clear in-memory edits, and reset Better Auth's memory adapter. Use **Sign out** and sign in again to switch users.
 
 `KUI_MOCK_VIEWER` remains available only under Vitest for unit tests.
 

@@ -48,6 +48,30 @@ test.describe("sign in", () => {
   });
 });
 
+test.describe("volunteer sign in", () => {
+  test.use({ storageState: { cookies: [], origins: [] } });
+
+  test("a seed volunteer signs in and lands on the homepage route", async ({ page }) => {
+    await page.goto("/sign-in");
+    await page.getByLabel("Username").fill("ayu.lestari");
+    await page.getByLabel("Password").fill(password);
+    await page.getByRole("button", { name: "Sign in" }).click();
+    await expect(page).toHaveURL("/", { timeout: 15_000 });
+    await expect(page.getByRole("heading", { name: "Sign in" })).toHaveCount(0);
+  });
+
+  test("a signed-in volunteer is kept off admin-only routes", async ({ page }) => {
+    await page.goto("/sign-in");
+    await page.getByLabel("Username").fill("ayu.lestari");
+    await page.getByLabel("Password").fill(password);
+    await page.getByRole("button", { name: "Sign in" }).click();
+    await expect(page).toHaveURL("/", { timeout: 15_000 });
+    await page.goto("/volunteers");
+    await expect(page).toHaveURL("/");
+    await expect(page.getByRole("heading", { name: "Sign in" })).toHaveCount(0);
+  });
+});
+
 test("account menu signs out back to sign in", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Account" }).click();

@@ -93,6 +93,14 @@ describe("deterministic tracker seed", () => {
     expect(fixtureSeed.projects.some((p) => p.status === "cancelled")).toBe(true);
   });
 
+  test("seed usernames include an admin and a volunteer for local sign-in", () => {
+    const reza = fixtureSeed.users.find((user) => user.username === "reza");
+    const ayu = fixtureSeed.users.find((user) => user.username === "ayu.lestari");
+    expect(reza?.role).toBe("admin");
+    expect(ayu?.role).toBe("volunteer");
+    expect(ayu?.archivedAt).toBeNull();
+  });
+
   test("confirmed enrollments carry frozen points and schema pairing", () => {
     for (const enrollment of fixtureSeed.enrollments) {
       if (enrollment.state === "confirmed") {
