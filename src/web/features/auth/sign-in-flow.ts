@@ -5,6 +5,7 @@ import {
   signInGenericError,
   signInLockoutBody,
   signInRateLimitTitle,
+  type Role,
   type User,
 } from "@kui/core/people";
 import type { Instant } from "@kui/core/shared";
@@ -21,7 +22,7 @@ import { ensureAuthSeeded } from "../../server/auth/instance";
 import type { Backend } from "../../server/data/backend";
 
 export type SignInResult =
-  | { readonly ok: true }
+  | { readonly ok: true; readonly role: Role }
   | {
       readonly ok: false;
       readonly kind: "invalid_input" | "locked" | "credentials" | "unavailable";
@@ -85,5 +86,5 @@ export const attemptSignIn = async (
     return { ok: false, kind: "credentials", title: signInGenericError };
   }
   await data.signInFailures.clear(username);
-  return { ok: true };
+  return { ok: true, role: user.role };
 };

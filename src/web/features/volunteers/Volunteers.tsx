@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useSyncExternalStore, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import {
   Avatar,
   Button,
@@ -167,14 +167,7 @@ const toRow = (volunteer: Volunteer, context: RowContext): DataRow => ({
   },
 });
 
-const subscribeNever = () => () => undefined;
-
 export function Volunteers({ load, onReload, onAdd, onEdit, onRemove, onExport }: VolunteersProps) {
-  const hydrated = useSyncExternalStore(
-    subscribeNever,
-    () => true,
-    () => false,
-  );
   const [filters, setFilters] = useState<VolunteerFilters>(noFilters);
   const [order, setOrder] = useState<PointsOrder>("descending");
   const [page, setPage] = useState(1);
@@ -283,7 +276,7 @@ export function Volunteers({ load, onReload, onAdd, onEdit, onRemove, onExport }
     ) : null;
 
   return (
-    <fieldset disabled={!hydrated} className={styles["page"]}>
+    <fieldset className={styles["page"]}>
       <div className={styles["header"]}>
         <Text as="h1" variant="heading-h2" tone="primary">
           Volunteers

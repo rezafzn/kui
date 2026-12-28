@@ -1,6 +1,6 @@
 # PRD: KUI Volunteer Tracker (Dashboard IO)
 
-Status: draft v1.0, 2026-12-02. A living document; every change is recorded in the changelog at the end.
+Status: draft v1.2, 2026-12-28. A living document; every change is recorded in the changelog at the end.
 Sources: Figma "Dashboard-IO-UNJ" (Admin and Volunteer sections), the AD/ART draft of 27 Nov 2026, REZA's answers of 30 Nov 2026.
 
 ## 1. Who it is for
@@ -44,6 +44,7 @@ The KUI volunteer team runs camps, events and conferences with tasks spread acro
    - One generic error covers a wrong username, a wrong password and an archived account.
    - After 5 failed attempts for the same username within 15 minutes, sign-in for that username is locked for 15 minutes. The message shows the clock time it unlocks (for example "Try again after 18:25"), not a live countdown. A successful sign-in resets the count. Separately, each IP address is limited to 20 sign-in requests per minute.
    - An expired session keeps the username and asks for the password again.
+   - After a successful sign-in, an admin lands on the admin Homepage and a volunteer lands on the volunteer Homepage. A `next` path is kept only when it is a same-origin route that role may open. *(Assumption A13)*
    - "Forgot password" is hidden in v1.
 2a. **Account menu** has Sign out only. The theme follows the system.
 2. **Navigate** with the sidebar. The current page is highlighted. The header shows the date and the account icon.
@@ -124,6 +125,7 @@ The KUI volunteer team runs camps, events and conferences with tasks spread acro
 - **Canvas scale**: the UI renders at 67% of the 1920 Figma canvas sizes while filling the viewport. *(Assumption A10)*
 - **Project reactivation**: reactivating a cancelled project returns it to Planned, whatever status it had before it was cancelled. A project cancelled for 30 days is deleted with its tasks, their enrollments and recent views. *(Assumption A12, awaiting REZA's confirmation)*
 - **Component kit**: page consistency uses the Figma-backed design system in `src/web/design-system` and `src/web/shell`. shadcn/ui is not adopted because its Tailwind utilities conflict with INV-D1. *(Assumption A11)*
+- **Role homepages**: Admin Homepage and Volunteer Homepage both use `/`. After sign-in, `/volunteers` and `/analytics` stay admin-only, and `/my-progress` stays volunteer-only. A signed-in user who opens the other role's route is sent to `/`. *(Assumption A13)*
 
 ## 7. Out of scope for v1
 - Password reset and self sign-up
@@ -154,6 +156,7 @@ The KUI volunteer team runs camps, events and conferences with tasks spread acro
 - A6 (2026-11-30): division tasks are restricted to that division's volunteers; promoted from assumption to requirement.
 
 ## Changelog
+- 2026-12-28 v1.2: assumption A13: admin and volunteer Homepages share `/`; post-login redirect follows role and keeps a safe `next` only when that role may open it.
 - 2026-12-03 v1.1: Q2 resolved (D5): every BPH position and KUI staff user is an admin via the `admin` role.
 - 2026-12-02 v1.0: Q10 resolved; a cancelled project can be reactivated within 30 days and is then deleted with its tasks; assumption A12 (reactivation returns the project to Planned) awaits REZA's confirmation.
 - 2026-12-02 v0.9: assumptions A10 (67% canvas scale) and A11 (design system instead of shadcn/ui).
