@@ -28,7 +28,7 @@ describe("auth guards", () => {
     const volunteer = await requireVolunteer();
     expect(admin.ok).toBe(true);
     if (admin.ok) expect(admin.user.role).toBe("admin");
-    expect(volunteer).toEqual({ ok: false, redirect: "/sign-in" });
+    expect(volunteer).toEqual({ ok: false, redirect: "/" });
   });
 
   test("a volunteer session passes requireVolunteer and fails requireAdmin", async () => {
@@ -40,7 +40,13 @@ describe("auth guards", () => {
       expect(volunteer.user.role).toBe("volunteer");
       expect(volunteer.user.username).toBe("ayu.lestari");
     }
-    expect(admin).toEqual({ ok: false, redirect: "/sign-in" });
+    expect(admin).toEqual({ ok: false, redirect: "/volunteer" });
+  });
+
+  test("an unauthenticated viewer fails both role guards", async () => {
+    env["KUI_MOCK_VIEWER"] = "missing-user";
+    expect(await requireAdmin()).toEqual({ ok: false, redirect: "/sign-in" });
+    expect(await requireVolunteer()).toEqual({ ok: false, redirect: "/sign-in" });
   });
 
   test("an archived volunteer fails both role guards", async () => {
