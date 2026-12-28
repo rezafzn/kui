@@ -1,5 +1,6 @@
 import { lockout, normalizeUsername } from "@kui/core/people";
 import { cookies } from "next/headers";
+import type { Route } from "next";
 import type { User } from "@kui/core/people";
 import type { Instant } from "@kui/core/shared";
 import { backend } from "../../server/data/select";
@@ -38,19 +39,19 @@ export const requireViewer = async (): Promise<
 };
 
 export const requireAdmin = async (): Promise<
-  { readonly ok: true; readonly user: User } | { readonly ok: false; readonly redirect: string }
+  { readonly ok: true; readonly user: User } | { readonly ok: false; readonly redirect: Route }
 > => {
   const gate = await requireViewer();
   if (!gate.ok) return { ok: false, redirect: "/sign-in" };
-  if (gate.user.role !== "admin") return { ok: false, redirect: "/sign-in" };
+  if (gate.user.role !== "admin") return { ok: false, redirect: "/volunteer" as Route };
   return gate;
 };
 
 export const requireVolunteer = async (): Promise<
-  { readonly ok: true; readonly user: User } | { readonly ok: false; readonly redirect: string }
+  { readonly ok: true; readonly user: User } | { readonly ok: false; readonly redirect: Route }
 > => {
   const gate = await requireViewer();
   if (!gate.ok) return { ok: false, redirect: "/sign-in" };
-  if (gate.user.role !== "volunteer") return { ok: false, redirect: "/sign-in" };
+  if (gate.user.role !== "volunteer") return { ok: false, redirect: "/" };
   return gate;
 };

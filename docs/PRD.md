@@ -1,6 +1,6 @@
 # PRD: KUI Volunteer Tracker (Dashboard IO)
 
-Status: draft v1.2, 2026-12-28. A living document; every change is recorded in the changelog at the end.
+Status: draft v1.3, 2026-12-28. A living document; every change is recorded in the changelog at the end.
 Sources: Figma "Dashboard-IO-UNJ" (Admin and Volunteer sections), the AD/ART draft of 27 Nov 2026, REZA's answers of 30 Nov 2026.
 
 ## 1. Who it is for
@@ -125,7 +125,7 @@ The KUI volunteer team runs camps, events and conferences with tasks spread acro
 - **Canvas scale**: the UI renders at 67% of the 1920 Figma canvas sizes while filling the viewport. *(Assumption A10)*
 - **Project reactivation**: reactivating a cancelled project returns it to Planned, whatever status it had before it was cancelled. A project cancelled for 30 days is deleted with its tasks, their enrollments and recent views. *(Assumption A12, awaiting REZA's confirmation)*
 - **Component kit**: page consistency uses the Figma-backed design system in `src/web/design-system` and `src/web/shell`. shadcn/ui is not adopted because its Tailwind utilities conflict with INV-D1. *(Assumption A11)*
-- **Role homepages**: Admin Homepage and Volunteer Homepage both use `/`. After sign-in, `/volunteers` and `/analytics` stay admin-only, and `/my-progress` stays volunteer-only. A signed-in user who opens the other role's route is sent to `/`. *(Assumption A13)*
+- **Role homepages**: Admin Homepage stays at `/`. Volunteer pages use the `/volunteer` prefix: `/volunteer`, `/volunteer/projects`, `/volunteer/tasks`, and `/volunteer/my-progress`. After sign-in, `/volunteers` and `/analytics` stay admin-only. A signed-in volunteer who opens an admin route is sent to `/volunteer`. A signed-in admin who opens a volunteer route is sent to `/`. *(Assumption A13)*
 
 ## 7. Out of scope for v1
 - Password reset and self sign-up
@@ -156,6 +156,7 @@ The KUI volunteer team runs camps, events and conferences with tasks spread acro
 - A6 (2026-11-30): division tasks are restricted to that division's volunteers; promoted from assumption to requirement.
 
 ## Changelog
+- 2026-12-28 v1.3: assumption A13 revised: volunteer pages use the `/volunteer` prefix so they no longer collide with admin `/`, `/projects`, and `/tasks`.
 - 2026-12-28 v1.2: assumption A13: admin and volunteer Homepages share `/`; post-login redirect follows role and keeps a safe `next` only when that role may open it.
 - 2026-12-03 v1.1: Q2 resolved (D5): every BPH position and KUI staff user is an admin via the `admin` role.
 - 2026-12-02 v1.0: Q10 resolved; a cancelled project can be reactivated within 30 days and is then deleted with its tasks; assumption A12 (reactivation returns the project to Planned) awaits REZA's confirmation.
