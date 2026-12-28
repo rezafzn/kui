@@ -5,6 +5,7 @@ import { headers } from "next/headers";
 import { z } from "zod";
 import { backend } from "../../server/data/select";
 import { ensureAuthSeeded } from "../../server/auth/instance";
+import { destinationAfterSignIn } from "./routes";
 import { attemptSignIn, type SignInResult as SignInOutcome } from "./sign-in-flow";
 
 export type SignInResult = SignInOutcome;
@@ -38,8 +39,7 @@ export const signIn = async (
   if (data === null) return { ok: false, kind: "unavailable" };
   const outcome = await attemptSignIn(data, parsed.data);
   if (!outcome.ok) return outcome;
-  const next = parsed.data.next;
-  redirect((next === "" || !next.startsWith("/") ? "/" : next) as "/");
+  redirect(destinationAfterSignIn(outcome.role, parsed.data.next));
 };
 
 export const signOut = async () => {
