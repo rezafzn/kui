@@ -1,6 +1,6 @@
 # TSD: KUI Volunteer Tracker
 
-Status: draft v0.15, 2026-12-07. Living document; every change is recorded in the changelog. This document turns the SDD into concrete settings, gates and checks. Sections 12 and 13 are the Phase 2 proposal: the gate catalogue and the Phase 3 build order.
+Status: draft v0.16, 2026-12-28. Living document; every change is recorded in the changelog. This document turns the SDD into concrete settings, gates and checks. Sections 12 and 13 are the Phase 2 proposal: the gate catalogue and the Phase 3 build order.
 
 ## 1. Repository root
 
@@ -138,7 +138,7 @@ Policy (needs the pull request context, so it runs in CI only):
 - **ownership.json**: `{ "<branch>": { "owner": "<agent>", "paths": ["src/web/features/projects/**", …] } }`. Written by the orchestrator before work starts, on its own branch `claude/ownership`, which owns only `ownership.json`.
 - **Read from the base**: CI reads `ownership.json` from `main`, never from the pull request, so a branch cannot grant itself paths. Bootstrap: while `main` has no `ownership.json`, only a pull request that adds it may pass `owned-paths`, and it must also add `.github/rulesets/main.json`.
 - **Owned paths**: CI fails when a PR changes a file outside its branch's `paths`. Two branches may not list overlapping paths; `ownership-disjoint` enforces that. Gate configuration (`*.config.*`, `tools/config/*`, `tsconfig*.json`, `tools/` outside `tools/config/`, `.github/`, `lefthook.yml`) is owned only by a gates or root-cleanup branch, so a feature branch cannot relax a gate. A workspace manifest (`src/core/package.json`, `src/web/package.json`) belongs to the branch that writes the code using its dependencies, because knip rejects a dependency nothing imports; `deps-documented` still checks every entry against section 3. Because of that, `owned-paths` accepts a `pnpm-lock.yaml` change when the same PR changes a `package.json` the branch owns.
-- **Local hooks** (lefthook): `pre-commit` rejects commits on `main` and runs the staged-file lint; `commit-msg` runs commitlint; `pre-push` runs `pnpm gate:fast` (types, lint, structure, unit tests). Hooks can be skipped locally, so CI repeats every one of them.
+- **Local hooks** (lefthook): `pre-commit` runs eslint, stylelint and prettier on staged files; `commit-msg` runs commitlint; `pre-push` runs `pnpm gate:fast` (types, lint, structure, unit tests). `not-main` stays a check (`node tools/checks/run.ts not-main`) and is not a hook, so a repository admin can commit on `main` locally. Hooks can be skipped locally, so CI repeats the lint, commit message and fast-gate checks. A direct push to `main` is still rejected by the GitHub ruleset.
 - **Commit messages** (hook and CI): commitlint with `header-max-length 60`, `body-empty`, `subject-case lower-case`, `subject-full-stop never`, type enum `feat fix refactor test build ci chore docs`, and a footer allowlist that accepts only the attribution trailers `Co-Authored-By` and `Claude-Session`.
 - **Rebase before PR**: the ruleset's "require branch up to date" plus linear history.
 - **Cloud sessions**: the cloud harness names its branch itself (for example `claude/project-thread-xxxx`). The orchestrator's assignment names the `<agent>/<folder>` branch explicitly (confirmed by REZA 2026-11-30), and that explicit name is what the session pushes to. If a harness branch is ever pushed instead, `branch-name` fails it.
@@ -228,7 +228,7 @@ The `review` job runs a reviewer with the fixed prompt in `.agents/rules/verify.
 | Corrections become gates | `gates/corrections.json`; `corrections-gated` | Partial. A gate can check that a recorded correction names a real gate, not that a correction was recorded. Prose: "Record every correction." |
 | No size metrics | `pr-body` rejects size wording; the PR template has no size field; no size labels or checks in CI | Partial. Size in chat or other text outside the PR is prose. |
 | One owner per branch | `ownership.json` read from `main`; `ownership-disjoint`; `owned-paths` | Full |
-| Never commit to main | Ruleset on `main`; `ruleset-present`; `pre-commit` hook | Full on GitHub; the local hook is a convenience |
+| Never commit to main | Ruleset on `main`; `ruleset-present` | Full on GitHub. A local commit on `main` is allowed; the ruleset still rejects the push |
 | Never commit to a branch you do not own | `owned-paths` | Partial. Git cannot tell which agent pushed. A push outside the owner's paths fails; a push inside them by another agent is prose. |
 | Branch only when assigned | Branch name must be a key in `ownership.json` | Full |
 | Branch naming `<agent>/<folder>` | `branch-name` | Full |
@@ -313,6 +313,7 @@ One branch, `claude/foundation`, owning everything outside `docs/` and `src/*/fe
 8. The pull request lists every gate id with its red and green self-test result.
 
 ## Changelog
+- 2026-12-28 v0.16: lefthook `pre-commit` no longer runs `not-main`, so a repository admin can commit on `main` locally. `not-main` remains a check. The GitHub ruleset still rejects a direct push to `main`.
 - 2026-12-07 v0.15: `branch-name` also accepts `reza/` and `cursor/` prefixes (Phase 6: Reza-owned UI branches and Cursor-owned data/auth). `claude` and `antigravity` stay valid. Proof in `tools/gates/branch-name.test.ts`.
 - 2026-12-06 v0.14: `pr-body` requires an invariant id only for that invariant's test and the modules it imports under its SDD owner. A change elsewhere under the owner, including other files in `tools/gates`, no longer fails for omitting INV-D1, INV-D3 or INV-S1. A diff that edits the covered test without naming the id still fails. The proof is in `tools/gates/knip.test.ts`.
 - 2026-12-06 v0.13: Phase 5 root cleanup — Prettier `printWidth` in root `package.json`; `dependency-cruiser`, commitlint and knip configs under `tools/config/`; `gate:lint`, lefthook `commit-msg`, policy commitlint and gate self-tests point at the new paths.
