@@ -286,19 +286,19 @@
   },
   "reza/volunteer-home": {
     "owner": "reza",
-    "paths": ["src/web/features/volunteer-home/**", "src/web/app/(volunteer)/page.tsx"]
+    "paths": ["src/web/features/volunteer-home/**", "src/web/app/volunteer/page.tsx"]
   },
   "claude/project-enrollment": {
     "owner": "claude",
-    "paths": ["src/web/features/project-enrollment/**", "src/web/app/(volunteer)/projects/**"]
+    "paths": ["src/web/features/project-enrollment/**", "src/web/app/volunteer/projects/**"]
   },
   "claude/my-progress": {
     "owner": "claude",
-    "paths": ["src/web/features/my-progress/**", "src/web/app/(volunteer)/my-progress/**"]
+    "paths": ["src/web/features/my-progress/**", "src/web/app/volunteer/my-progress/**"]
   },
   "reza/volunteer-layout": {
     "owner": "reza",
-    "paths": ["src/web/app/(volunteer)/layout*"]
+    "paths": ["src/web/app/volunteer/layout*"]
   },
   "reza/volunteer-shell": {
     "owner": "reza",
@@ -321,6 +321,10 @@
   },
   "claude/volunteer-projects-board": {
     "owner": "claude",
-    "paths": ["src/web/features/projects/Volunteer*", "src/web/features/task-board/Volunteer*"]
+    "paths": [
+      "src/web/features/projects/Volunteer*",
+      "src/web/features/task-board/Volunteer*",
+      "src/web/app/volunteer/tasks/**"
+    ]
   }
 }
